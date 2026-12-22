@@ -55,7 +55,7 @@ class LinkResource extends Resource
                     ->searchable(),
                 TextColumn::make('url')
                     ->label('Long URL')
-                    ->limit(45)
+                    ->limit(40)
                     ->tooltip(fn (Link $record) => $record->url)
                     ->url(fn (Link $record) => $record->url, shouldOpenInNewTab: true)
                     ->searchable(),
@@ -64,8 +64,8 @@ class LinkResource extends Resource
                 TextColumn::make('created_at')->label('Created')->date()->sortable(),
             ])
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make(),
+                EditAction::make()->iconButton(),
+                DeleteAction::make()->iconButton(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([DeleteBulkAction::make()]),

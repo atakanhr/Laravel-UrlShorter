@@ -26,27 +26,38 @@ class Link extends Model
         static::created(fn (Link $link) => $link->assignCode());
     }
 
+    /** Return the link for this URL, creating it if there is none yet. */
+    public static function shorten(string $url): self
+    {
+        $link = self::firstOrCreate(['url_hash' => self::hash($url)], ['url' => $url]);
+
+        // Normally set on creation; missing if another request is creating this link right now.
+        $link->assignCode();
+
+        return $link;
+    }
+
     /** Links are looked up by hash: URLs are case sensitive, MySQL string comparison is not. */
     public static function hash(string $url): string
     {
         return hash('sha256', $url);
     }
 
-    /** The code is the row id in base 36, so it is always unique. */
-    public function assignCode(): void
-    {
-        if ($this->code === null) {
-            $this->update(['code' => base_convert((string) $this->id, 10, 36)]);
-        }
-    }
-
     public function shortUrl(): string
     {
-        return route('link', $this->code);
+        return route('links.show', $this);
     }
 
     public function recordClick(): void
     {
         static::withoutTimestamps(fn () => $this->increment('clicks', 1, ['last_clicked_at' => now()]));
+    }
+
+    /** The code is the row id in base 36, so it is always unique. */
+    private function assignCode(): void
+    {
+        if ($this->code === null) {
+            $this->update(['code' => base_convert((string) $this->id, 10, 36)]);
+        }
     }
 }

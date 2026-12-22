@@ -10,6 +10,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -28,7 +29,10 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->profile()
-            ->brandName('URL Shortener')
+            ->brandName(config('app.name'))
+            ->favicon(asset('favicon.svg'))
+            ->sidebarWidth('13rem')
+            ->maxContentWidth(Width::Full)
             ->colors([
                 'primary' => Color::Zinc,
             ])

@@ -26,7 +26,7 @@ class UrlHashMigrationTest extends TestCase
         $this->get('/2')->assertRedirect('https://example.com');
         $this->get('/14')->assertRedirect('https://example.org');
 
-        $this->post('/make', ['url' => 'https://example.com'])->assertSessionHas('short_url', url('/1'));
+        $this->post('/links', ['url' => 'https://example.com'])->assertSessionHas('short_url', url('/1'));
         $this->assertSame(3, DB::table('links')->count());
     }
 }
