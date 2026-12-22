@@ -45,6 +45,7 @@ class LinkResource extends Resource
     {
         return $table
             ->defaultSort('id', 'desc')
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('code')
                     ->label('Short link')

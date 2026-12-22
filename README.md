@@ -10,6 +10,7 @@ A small, self-hosted URL shortener built with Laravel 13, with a Filament admin 
 - The same URL always gets the same short link
 - Admin panel to search, add, edit and delete links
 - Click count and last click time for every link
+- Works on phones, including the admin panel
 - Rate limit of 30 new links a minute per visitor
 - Works with SQLite, MySQL and MariaDB
 - No frontend build step, so Node.js is not needed
