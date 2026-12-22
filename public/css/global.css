@@ -1,63 +1,69 @@
+/* Outfit is self-hosted and licensed under the SIL Open Font License 1.1. */
+@font-face { font-family: Outfit; src: url(../fonts/outfit.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+    --bg: #f0f0f0;
+    --ink: #1e1e1e;
+    --muted: #585858;
+    --line: #dcdcdc;
+    --shadow: 0 3px 8px rgb(0 0 0 / .07);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f4f4;
     margin: 0;
-    padding: 0;
-    display: flex;
-    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    height: 100vh;
+    font-family: Outfit, system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
 }
 
-.container {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    text-align: center;
-    transition: transform 0.2s;
-}
+main { width: 100%; max-width: 900px; margin: auto; padding: 48px 20px; text-align: center; }
+h1, p { margin: 0; }
 
-.container:hover {
-    transform: scale(1.02);
+h1 { font-size: clamp(52px, 11vw, 104px); font-weight: 700; line-height: .98; letter-spacing: -.045em; }
+h1 span::before {
+    content: "";
+    display: inline-block;
+    width: 1.15em;
+    height: .72em;
+    margin-right: .16em;
+    vertical-align: -.04em;
+    border-radius: .18em;
+    background: #2f3b34 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' fill='none' stroke='%23fff' stroke-width='6'%3E%3Crect x='17' y='20' width='38' height='20' rx='10'/%3E%3Crect x='45' y='20' width='38' height='20' rx='10'/%3E%3C/svg%3E") center / contain no-repeat;
+    box-shadow: 0 3px 10px rgb(0 0 0 / .2);
 }
+.lead { margin-top: 14px; font-size: 18px; color: var(--muted); }
 
-h1 {
-    margin-bottom: 20px;
-}
+form { margin-top: 36px; }
+form, .result { max-width: 620px; margin-inline: auto; }
+label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-input {
-    width: 300px;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    transition: border-color 0.3s;
-}
+input, button { font: inherit; color: inherit; border: 0; border-radius: 0; background: none; }
+.field, .result { background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.field { display: flex; gap: 6px; padding: 6px; }
+input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; }
+input::placeholder { color: inherit; opacity: .62; }
+input:focus { outline: 0; }
+.field:focus-within, button:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
-input:focus {
-    border-color: #007bff;
-    outline: none;
-}
+button { height: 48px; padding: 0 22px; border-radius: 11px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.field button { color: #fff; background: #222; }
+.field button:hover { background: #000; }
+.error { margin-top: 12px; font-size: 15px; color: #b3261e; }
 
-button {
-    padding: 10px 20px;
-    background-color: #007bff;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
+.result { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-top: 14px; padding: 14px 14px 14px 20px; text-align: left; }
+.result span { flex-basis: 100%; font-size: 14px; color: var(--muted); }
+.result a { flex: 1; min-width: 0; font-size: 20px; font-weight: 500; color: inherit; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.result button { height: 40px; padding: 0 16px; border: 1px solid currentColor; }
+.result button:hover { background: var(--bg); }
 
-button:hover {
-    background-color: #0056b3;
-}
-
-#result {
-    margin-top: 20px;
-    font-size: 18px;
-}
-
-.hidden {
-    display: none;
+@media (max-width: 520px) {
+    input { padding: 0 10px; }
+    button { padding: 0 16px; }
 }

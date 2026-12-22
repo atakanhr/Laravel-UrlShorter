@@ -5,32 +5,31 @@ namespace App\Http\Controllers;
 use App\Models\Link;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class LinkController extends Controller
 {
     public function make(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'url' => 'required|string|url:http,https|max:255',
+            'url' => 'required|string|url:http,https|max:2048',
         ]);
 
-        $link = DB::transaction(function () use ($data) {
-            $link = Link::firstOrCreate(['url' => $data['url']], ['code' => '']);
+        $link = Link::firstOrCreate(['url_hash' => Link::hash($data['url'])], ['url' => $data['url']]);
 
-            if ($link->code === '') {
-                // The code is the row id in base 36, so it is always unique.
-                $link->update(['code' => base_convert((string) $link->id, 10, 36)]);
-            }
+        // Normally set on creation; missing if another request is creating this link right now.
+        $link->assignCode();
 
-            return $link;
-        });
-
-        return to_route('home')->with('short_url', route('link', $link->code));
+        return to_route('home')->with('short_url', $link->shortUrl());
     }
 
-    public function get(string $code): RedirectResponse
+    public function get(Request $request, string $code): RedirectResponse
     {
-        return redirect()->away(Link::where('code', $code)->firstOrFail()->url);
+        $link = Link::where('code', $code)->firstOrFail();
+
+        if ($request->isMethod('GET')) {
+            $link->recordClick();
+        }
+
+        return redirect()->away($link->url);
     }
 }
