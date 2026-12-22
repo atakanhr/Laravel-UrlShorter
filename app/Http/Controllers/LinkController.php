@@ -1,64 +1,36 @@
 <?php
 
-
 namespace App\Http\Controllers;
-use App\link;
+
+use App\Models\Link;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Validator;
+use Illuminate\Support\Facades\DB;
 
 class LinkController extends Controller
 {
-    public function make(Request $request)
+    public function make(Request $request): RedirectResponse
     {
-        $validator = Validator::make($request->all(), [
-            'url' => 'required|url|max:255',
+        $data = $request->validate([
+            'url' => 'required|string|url:http,https|max:255',
         ]);
 
-        if ($validator->fails()) {
-            return redirect('/')
-                        ->withErrors($validator)
-                        ->withInput();
-        }
-        else{
+        $link = DB::transaction(function () use ($data) {
+            $link = Link::firstOrCreate(['url' => $data['url']], ['code' => '']);
 
-            $url= $request->input('url');
-            $code = null;
-            $exist = link::where('url','=',$url);
-            if($exist ->count()===1){
-                $code = $exist->first()->code;
-                return redirect('/')->with('global',url("/{$code}"));
-            }
-            else{
-                $created =  link::create(array(
-                    'url'=>$url,
-                    'code'=>''
-
-                ));
-                if($created){
-                    $code = base_convert($created->id,10,36);
-                    link::where('id','=',$created->id)->update(array(
-                        'code'=> $code
-
-                    ));
-
-                }
-                if($code){
-                    //redirect home
-                    return redirect('/')->with('global',url("/{$code}"));
-                }
-                return redirect('/')->with('global','Something was wrong');
+            if ($link->code === '') {
+                // The code is the row id in base 36, so it is always unique.
+                $link->update(['code' => base_convert((string) $link->id, 10, 36)]);
             }
 
+            return $link;
+        });
 
-        }
-
-        //
+        return to_route('home')->with('short_url', route('link', $link->code));
     }
-    public function get($code){
-        $link = link::where('code','=',$code);
-        if($link->count()===1){
-            return Redirect($link->first()->url);
-        }
-        return Redirect('shorter');
+
+    public function get(string $code): RedirectResponse
+    {
+        return redirect()->away(Link::where('code', $code)->firstOrFail()->url);
     }
 }

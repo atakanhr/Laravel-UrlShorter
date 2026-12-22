@@ -1,16 +1,8 @@
 <?php
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
+use App\Http\Controllers\LinkController;
+use Illuminate\Support\Facades\Route;
 
-Route::get('/', 'ShortController@index');
-Route::post('/make', 'LinkController@make')->name('make');
-Route::get('/{code}', 'LinkController@get');
+Route::view('/', 'home')->name('home');
+Route::post('/make', [LinkController::class, 'make'])->name('make');
+Route::get('/{code}', [LinkController::class, 'get'])->where('code', '[0-9a-z]+')->name('link');
