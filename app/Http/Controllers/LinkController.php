@@ -5,26 +5,22 @@ namespace App\Http\Controllers;
 use App\Models\Link;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class LinkController extends Controller
 {
     public function make(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'url' => 'required|string|url:http,https|max:255',
+            'url' => 'required|string|url:http,https|max:2048',
         ]);
 
-        $link = DB::transaction(function () use ($data) {
-            $link = Link::firstOrCreate(['url' => $data['url']], ['code' => '']);
+        // Looked up by hash: URLs are case sensitive, MySQL string comparison is not.
+        $link = Link::firstOrCreate(['url_hash' => hash('sha256', $data['url'])], ['url' => $data['url']]);
 
-            if ($link->code === '') {
-                // The code is the row id in base 36, so it is always unique.
-                $link->update(['code' => base_convert((string) $link->id, 10, 36)]);
-            }
-
-            return $link;
-        });
+        if ($link->code === null) {
+            // The code is the row id in base 36, so it is always unique.
+            $link->update(['code' => base_convert((string) $link->id, 10, 36)]);
+        }
 
         return to_route('home')->with('short_url', route('link', $link->code));
     }

@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class Link extends Model
 {
-    protected $fillable = ['url', 'code'];
+    protected $fillable = ['url', 'url_hash', 'code'];
 }

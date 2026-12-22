@@ -19,22 +19,22 @@ class LinkTest extends TestCase
     {
         $this->post('/make', ['url' => 'https://example.com/a?b=c'])
             ->assertRedirect('/')
-            ->assertSessionHas('short_url', url('/1'));
+            ->assertSessionHas('short_url', fn (string $short) => $short === url('/'.Link::sole()->code));
 
-        $this->get('/1')->assertRedirect('https://example.com/a?b=c');
+        $link = Link::sole();
+        $this->assertSame(base_convert((string) $link->id, 10, 36), $link->code);
+        $this->get('/'.$link->code)->assertRedirect('https://example.com/a?b=c');
     }
 
     public function test_same_url_reuses_its_code(): void
     {
         $this->post('/make', ['url' => 'https://example.com']);
-        $this->post('/make', ['url' => 'https://example.com'])->assertSessionHas('short_url', url('/1'));
-
-        $this->assertSame(1, Link::count());
+        $this->post('/make', ['url' => 'https://example.com'])->assertSessionHas('short_url', url('/'.Link::sole()->code));
     }
 
     public function test_invalid_urls_are_rejected(): void
     {
-        foreach (['', 'not a url', 'javascript:alert(1)', 'https://example.com/'.str_repeat('a', 255)] as $url) {
+        foreach (['', 'not a url', 'javascript:alert(1)', 'https://example.com/'.str_repeat('a', 2048)] as $url) {
             $this->post('/make', ['url' => $url])->assertSessionHasErrors('url');
         }
 
@@ -53,5 +53,34 @@ class LinkTest extends TestCase
             ->from('/')
             ->post('/make', ['url' => 'x" onfocus="alert(1)'])
             ->assertDontSee('onfocus="alert(1)"', false);
+    }
+
+    public function test_urls_differing_only_in_case_are_separate_links(): void
+    {
+        $this->post('/make', ['url' => 'https://example.com/Abc']);
+        $this->post('/make', ['url' => 'https://example.com/abc']);
+
+        $this->assertSame(
+            ['https://example.com/Abc', 'https://example.com/abc'],
+            Link::orderBy('id')->pluck('url')->all(),
+        );
+    }
+
+    public function test_long_urls_are_accepted(): void
+    {
+        $url = 'https://example.com/?q='.str_repeat('a', 2000);
+
+        $this->post('/make', ['url' => $url])->assertSessionHasNoErrors();
+
+        $this->get('/'.Link::sole()->code)->assertRedirect($url);
+    }
+
+    public function test_shortening_is_rate_limited(): void
+    {
+        for ($i = 0; $i < 30; $i++) {
+            $this->post('/make', ['url' => 'https://example.com'])->assertRedirect();
+        }
+
+        $this->post('/make', ['url' => 'https://example.com'])->assertTooManyRequests();
     }
 }
