@@ -8,24 +8,18 @@ use Illuminate\Http\Request;
 
 class LinkController extends Controller
 {
-    public function make(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'url' => 'required|string|url:http,https|max:2048',
+            'url' => ['required', 'string', 'url:http,https', 'max:2048'],
         ]);
 
-        $link = Link::firstOrCreate(['url_hash' => Link::hash($data['url'])], ['url' => $data['url']]);
-
-        // Normally set on creation; missing if another request is creating this link right now.
-        $link->assignCode();
-
-        return to_route('home')->with('short_url', $link->shortUrl());
+        return to_route('home')->with('short_url', Link::shorten($data['url'])->shortUrl());
     }
 
-    public function get(Request $request, string $code): RedirectResponse
+    public function show(Request $request, Link $link): RedirectResponse
     {
-        $link = Link::where('code', $code)->firstOrFail();
-
+        // Link previews and uptime checks send HEAD; those are not clicks.
         if ($request->isMethod('GET')) {
             $link->recordClick();
         }
