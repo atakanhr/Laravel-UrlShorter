@@ -5,7 +5,8 @@ ARG GID=1000
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
-RUN docker-php-ext-install pdo_mysql
+RUN apk add --no-cache icu-dev libzip-dev \
+    && docker-php-ext-install pdo_mysql intl zip
 
 # macOS' staff group (gid 20) clashes with Alpine's unused dialout group.
 RUN delgroup dialout \

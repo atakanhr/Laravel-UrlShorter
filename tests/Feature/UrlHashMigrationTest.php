@@ -12,7 +12,7 @@ class UrlHashMigrationTest extends TestCase
 
     public function test_existing_links_keep_working(): void
     {
-        $this->artisan('migrate:rollback', ['--step' => 1]);
+        $this->artisan('migrate:rollback', ['--step' => 2]);
 
         DB::table('links')->insert([
             ['id' => 1, 'url' => 'https://example.com', 'code' => '1'],

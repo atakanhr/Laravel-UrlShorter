@@ -83,4 +83,16 @@ class LinkTest extends TestCase
 
         $this->post('/make', ['url' => 'https://example.com'])->assertTooManyRequests();
     }
+
+    public function test_clicks_are_counted(): void
+    {
+        $link = Link::create(['url' => 'https://example.com']);
+
+        $this->get('/'.$link->code);
+        $this->get('/'.$link->code);
+        $this->head('/'.$link->code);
+
+        $this->assertSame(2, (int) $link->refresh()->clicks);
+        $this->assertNotNull($link->last_clicked_at);
+    }
 }
